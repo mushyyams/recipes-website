@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
+import { getAllArticles } from "@/lib/articles";
 import { getAllRecipes } from "@/lib/recipes";
 import { absoluteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const recipes = getAllRecipes();
+  const articles = getAllArticles();
 
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -14,6 +16,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: absoluteUrl("/recipes"),
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: absoluteUrl("/articles"),
       lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.9,
@@ -33,5 +41,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...recipePages];
+  const articlePages: MetadataRoute.Sitemap = articles.map((article) => ({
+    url: absoluteUrl(`/articles/${article.slug}`),
+    lastModified: new Date(article.publishedAt),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [...staticPages, ...recipePages, ...articlePages];
 }

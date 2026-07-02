@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { RatingSummary } from "@/lib/ratings";
-import type { RecipeMeta } from "@/lib/recipes";
+import { getRecipeAuthor, type RecipeMeta } from "@/lib/recipes";
 
 type RecipeCardProps = {
   recipe: RecipeMeta;
@@ -68,6 +68,8 @@ export function RecipeCard({
   rating,
   forkCount,
 }: RecipeCardProps) {
+  const authorName = getRecipeAuthor(recipe);
+
   if (featured) {
     return (
       <Link
@@ -88,7 +90,7 @@ export function RecipeCard({
           <div className="flex items-center gap-3 text-xs uppercase tracking-[0.15em] text-ink-muted">
             <span>{recipe.category}</span>
             <span className="h-1 w-1 rounded-full bg-clay" />
-            <span>{recipe.cookTime}</span>
+            <span>{authorName}</span>
           </div>
           <h2 className="mt-4 font-display text-3xl font-medium leading-tight tracking-tight text-ink transition-colors group-hover:text-clay md:text-4xl">
             {recipe.title}
@@ -131,6 +133,8 @@ export function RecipeCard({
       </div>
       <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-2 text-xs text-ink-muted">
+          <span>{authorName}</span>
+          <span>·</span>
           <span>{recipe.prepTime} prep</span>
           <span>·</span>
           <span>{recipe.difficulty}</span>

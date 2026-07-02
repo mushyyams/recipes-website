@@ -6,15 +6,17 @@ import remarkGfm from "remark-gfm";
 import { ForkRecipePanel } from "@/components/ForkRecipePanel";
 import { ForkVariations } from "@/components/ForkVariations";
 import { IngredientList } from "@/components/IngredientList";
+import { RelatedReading } from "@/components/RelatedReading";
 import { RecipeMetaBar } from "@/components/RecipeMeta";
 import { RecipeRating } from "@/components/RecipeRating";
 import { StepList } from "@/components/StepList";
 import { JsonLd } from "@/components/JsonLd";
+import { getArticlesReferencingRecipe } from "@/lib/articles";
 import { getForksForRecipe } from "@/lib/forks";
 import { buildRecipeJsonLd } from "@/lib/recipe-schema";
-import { getAllRecipes, getRecipeBySlug } from "@/lib/recipes";
+import { getAllRecipes, getRecipeAuthor, getRecipeBySlug, getVideoLinkLabel } from "@/lib/recipes";
 import { getRatingSummary } from "@/lib/ratings";
-import { absoluteUrl, siteConfig } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
 
 export const revalidate = 30;
 
@@ -61,15 +63,17 @@ export default async function RecipePage({ params }: PageProps) {
   const recipe = getRecipeBySlug(slug);
   if (!recipe) notFound();
 
-  const [forks, rating] = await Promise.all([
+  const [forks, rating, relatedArticles] = await Promise.all([
     getForksForRecipe(slug),
     getRatingSummary("original", { recipeSlug: slug }),
+    Promise.resolve(getArticlesReferencingRecipe(slug)),
   ]);
 
   const formattedDate = new Date(recipe.publishedAt).toLocaleDateString(
     "en-US",
     { month: "long", day: "numeric", year: "numeric" }
   );
+  const authorName = getRecipeAuthor(recipe);
 
   return (
     <article>
@@ -106,11 +110,11 @@ export default async function RecipePage({ params }: PageProps) {
 
           <div className="mt-8 flex items-center gap-4">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-sage/20 font-display text-sm font-medium text-sage">
-              {siteConfig.author.charAt(0)}
+              {authorName.charAt(0)}
             </div>
             <div>
-              <p className="text-sm font-medium text-ink">{siteConfig.author}</p>
-              <p className="text-xs text-ink-muted">Recipe developer</p>
+              <p className="text-sm font-medium text-ink">{authorName}</p>
+              <p className="text-xs text-ink-muted">Recipe creator</p>
             </div>
           </div>
 
@@ -152,22 +156,25 @@ export default async function RecipePage({ params }: PageProps) {
             <div className="lg:sticky lg:top-24">
               <IngredientList ingredients={recipe.ingredients} />
 
-              <div className="mt-6 rounded-[1.5rem] border border-stone bg-cream p-6">
-                <p className="font-display text-lg font-medium text-ink">
-                  Watched the video?
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                  This is the full write-up with exact measurements and tips.
-                </p>
-                <a
-                  href={recipe.video ?? siteConfig.social.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-block text-sm font-medium text-clay hover:underline"
-                >
-                  {recipe.video ? "Watch on TikTok →" : "Find it on TikTok →"}
-                </a>
-              </div>
+              {recipe.video && (
+                <div className="mt-6 rounded-[1.5rem] border border-stone bg-cream p-6">
+                  <p className="font-display text-lg font-medium text-ink">
+                    From the creator
+                  </p>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+                    See how {authorName} makes it, then cook from the full
+                    write-up with exact measurements and tips.
+                  </p>
+                  <a
+                    href={recipe.video}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-block text-sm font-medium text-clay hover:underline"
+                  >
+                    {getVideoLinkLabel(recipe.video)}
+                  </a>
+                </div>
+              )}
 
               <ForkRecipePanel slug={recipe.slug} forkCount={forks.length} />
             </div>
@@ -175,6 +182,8 @@ export default async function RecipePage({ params }: PageProps) {
         </div>
 
         <ForkVariations recipe={recipe} forks={forks} />
+
+        <RelatedReading articles={relatedArticles} />
       </div>
 
       {/* Back link */}

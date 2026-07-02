@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { normalizeIngredients } from "@/lib/ingredients";
 import { recalculateCustomUnitUsage } from "@/lib/recipe-unit-sync";
 import { normalizeSteps } from "@/lib/steps";
@@ -48,6 +49,15 @@ export async function POST(request: Request) {
     );
   }
 
+  const authClient = await createSupabaseAuthServerClient();
+  let userId: string | null = null;
+  if (authClient) {
+    const {
+      data: { user },
+    } = await authClient.auth.getUser();
+    userId = user?.id ?? null;
+  }
+
   const result = await createFork({
     originalSlug: input.originalSlug.trim(),
     authorName: input.authorName ?? "",
@@ -59,6 +69,7 @@ export async function POST(request: Request) {
     prepTime: input.prepTime,
     cookTime: input.cookTime,
     servings: input.servings,
+    userId,
   });
 
   if (result.error) {

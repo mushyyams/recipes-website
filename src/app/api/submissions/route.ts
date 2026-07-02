@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createSupabaseAuthServerClient } from "@/lib/supabase/server";
 import { normalizeIngredients } from "@/lib/ingredients";
 import { RECIPE_CATEGORIES, RECIPE_DIFFICULTIES } from "@/lib/recipe-meta";
 import { recalculateCustomUnitUsage } from "@/lib/recipe-unit-sync";
@@ -44,6 +45,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid category." }, { status: 400 });
   }
 
+  const authClient = await createSupabaseAuthServerClient();
+  let userId: string | null = null;
+  if (authClient) {
+    const {
+      data: { user },
+    } = await authClient.auth.getUser();
+    userId = user?.id ?? null;
+  }
+
   const result = await createSubmission({
     authorName: input.authorName ?? "",
     title: input.title ?? "",
@@ -61,6 +71,7 @@ export async function POST(request: Request) {
     image: input.image,
     imageAlt: input.imageAlt,
     video: input.video,
+    userId,
   });
 
   if (result.error) {

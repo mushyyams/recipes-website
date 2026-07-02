@@ -373,6 +373,82 @@ button[class*="PrimaryButton"] {
   color: var(--recipe-sage);
 }
 
+.recipe-hero-image {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.recipe-hero-image-preview {
+  width: 100%;
+  max-width: 280px;
+  border-radius: 1rem;
+  border: 1px solid var(--recipe-stone);
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+}
+
+.recipe-hero-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.recipe-file-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.recipe-file-input-hidden {
+  display: none;
+}
+
+.recipe-tiktok-video {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.recipe-tiktok-cover-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.recipe-tiktok-cover-btn {
+  border-radius: 9999px;
+  border: 1px solid var(--recipe-stone);
+  background: transparent;
+  color: var(--recipe-ink);
+  padding: 0.375rem 1rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+  font-family: var(--recipe-font-body);
+}
+
+.recipe-tiktok-cover-btn:hover:not(:disabled) {
+  border-color: var(--recipe-sage);
+  color: var(--recipe-sage);
+}
+
+.recipe-tiktok-cover-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.recipe-tiktok-cover-status {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.recipe-tiktok-cover-status.is-success {
+  color: var(--recipe-sage);
+}
+
+.recipe-tiktok-cover-status.is-error {
+  color: var(--recipe-clay);
+}
+
 .recipe-notes-empty {
   font-size: 0.875rem;
   color: var(--recipe-ink-muted);
@@ -505,4 +581,41 @@ button[class*="PrimaryButton"] {
 
 .recipe-floating-menu button:hover {
   background: var(--recipe-parchment);
+}
+
+/* Article body editor */
+.article-list-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--recipe-ink-muted);
+}
+
+.article-list-item-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.article-list-item-row .recipe-input {
+  flex: 1;
+}
+
+.article-divider-block {
+  padding: 0.5rem 0;
+}
+
+.article-divider-preview {
+  border: none;
+  border-top: 1px solid var(--recipe-stone);
+  margin: 0.5rem 0;
+}
+
+.recipe-field-hint {
+  margin-top: 0.375rem;
+  font-size: 0.75rem;
+  color: var(--recipe-ink-muted);
 }

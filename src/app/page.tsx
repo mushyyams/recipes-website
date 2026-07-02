@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ArticleCard } from "@/components/ArticleCard";
 import { RecipeCard } from "@/components/RecipeCard";
 import { OrganicBlob } from "@/components/OrganicBlob";
+import { getHomepageArticles } from "@/lib/articles";
 import { getForkCountsByRecipeSlug } from "@/lib/forks";
 import { getAllRecipes, getFeaturedRecipes } from "@/lib/recipes";
 import { getRecipeRatingSummaries } from "@/lib/ratings";
@@ -11,6 +13,7 @@ export default async function HomePage() {
   const heroRecipe = featured[0];
   const latest = getAllRecipes().slice(0, 3);
   const secondaryFeatured = featured.slice(1);
+  const latestArticles = getHomepageArticles(3);
 
   const displayedSlugs = [
     ...new Set([
@@ -41,7 +44,7 @@ export default async function HomePage() {
         <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-16 lg:px-8 lg:pb-28 lg:pt-24">
           <div className="max-w-2xl">
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-sage">
-              A recipe Journal
+              For food creators
             </p>
             <h1 className="mt-4 font-display text-5xl font-medium leading-[1.1] tracking-tight text-ink md:text-6xl lg:text-7xl">
               In the kitchen{" "}
@@ -63,14 +66,6 @@ export default async function HomePage() {
               >
                 Add a recipe
               </Link>
-              <a
-                href={siteConfig.social.tiktok}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-stone-dark px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-clay hover:text-clay"
-              >
-                Watch on TikTok
-              </a>
             </div>
           </div>
         </div>
@@ -140,6 +135,43 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* Latest articles grid */}
+      {latestArticles.length > 0 && (
+        <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
+          <div className="mb-10 flex items-end justify-between">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-[0.2em] text-ink-muted">
+                From the journal
+              </p>
+              <h2 className="mt-2 font-display text-3xl font-medium text-ink">
+                Latest articles
+              </h2>
+            </div>
+            <Link
+              href="/articles"
+              className="hidden text-sm font-medium text-clay hover:underline sm:block"
+            >
+              View all →
+            </Link>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {latestArticles.map((article) => (
+              <ArticleCard key={article.slug} article={article} />
+            ))}
+          </div>
+
+          <div className="mt-10 text-center sm:hidden">
+            <Link
+              href="/articles"
+              className="text-sm font-medium text-clay hover:underline"
+            >
+              View all articles →
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* Second featured */}
       {secondaryFeatured.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-20 lg:px-8">
@@ -155,34 +187,6 @@ export default async function HomePage() {
           </div>
         </section>
       )}
-
-      {/* Newsletter-style CTA */}
-      <section className="relative overflow-hidden border-t border-stone">
-        <OrganicBlob
-          className="pointer-events-none absolute -right-20 top-1/2 h-[300px] w-[300px] -translate-y-1/2 opacity-30"
-          variant="secondary"
-        />
-        <div className="relative mx-auto max-w-6xl px-6 py-20 text-center lg:px-8">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-sage">
-            New recipes every two weeks
-          </p>
-          <h2 className="mx-auto mt-4 max-w-lg font-display text-3xl font-medium text-ink md:text-4xl">
-            Every dish starts as a video. The good ones end up here.
-          </h2>
-          <p className="mx-auto mt-4 max-w-md text-ink-muted">
-            Follow along on TikTok for the quick version — then come back here
-            for the full story, tips, and exact measurements.
-          </p>
-          <a
-            href={siteConfig.social.tiktok}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8 inline-block rounded-full bg-clay px-8 py-3 text-sm font-medium text-cream transition-colors hover:bg-clay-light"
-          >
-            Follow on TikTok
-          </a>
-        </div>
-      </section>
     </>
   );
 }

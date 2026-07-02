@@ -4,6 +4,7 @@ import matter from "gray-matter";
 import { normalizeIngredients, type RecipeIngredientLine } from "@/lib/ingredients";
 import { normalizeRecipeTimeField } from "@/lib/recipe-time";
 import { normalizeSteps, type RecipeStepLine } from "@/lib/steps";
+import { siteConfig } from "@/lib/site";
 
 const RECIPES_DIR = path.join(process.cwd(), "content/recipes");
 
@@ -22,6 +23,7 @@ export type RecipeMeta = {
   publishedAt: string;
   image: string;
   imageAlt: string;
+  author?: string;
   video?: string;
   ingredients: RecipeIngredientLine[];
   steps: RecipeStepLine[];
@@ -51,6 +53,7 @@ function parseRecipeFile(filename: string): Recipe {
     publishedAt: data.publishedAt,
     image: data.image,
     imageAlt: data.imageAlt,
+    author: data.author?.trim() || undefined,
     video: data.video || undefined,
     ingredients: normalizeIngredients(data.ingredients ?? []),
     steps: normalizeSteps(data.steps ?? []),
@@ -89,6 +92,25 @@ export function getRecipesByCategory(category: string): Recipe[] {
   return getAllRecipes().filter(
     (r) => r.category.toLowerCase() === category.toLowerCase()
   );
+}
+
+export function getRecipeAuthor(recipe: RecipeMeta): string {
+  return recipe.author?.trim() || siteConfig.author;
+}
+
+export function getVideoLinkLabel(url: string): string {
+  try {
+    const host = new URL(url).hostname.replace(/^www\./, "");
+    if (host === "tiktok.com" || host.endsWith(".tiktok.com")) {
+      return "Watch on TikTok →";
+    }
+    if (host === "youtube.com" || host === "youtu.be") {
+      return "Watch on YouTube →";
+    }
+  } catch {
+    // ignore invalid URLs
+  }
+  return "Watch the video →";
 }
 
 export function getAllCategories(): string[] {

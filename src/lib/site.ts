@@ -2,9 +2,9 @@ const defaultSiteUrl = "https://recipes-website-psi.vercel.app";
 
 export const siteConfig = {
   name: "Community Archive",
-  tagline: "Recipes from my kitchen to yours",
+  tagline: "Full recipes for creators who film in the kitchen",
   description:
-    "A recipe repository for home cooks. Thoughtful dishes, community creation, and food worth exploring.",
+    "Turn cooking videos into proper recipe pages — with exact measurements, tips, and a link back to the original video. Browse community recipes or add your own.",
   author: "Harrison Chen",
   social: {
     tiktok: "https://tiktok.com/@mushyyams",

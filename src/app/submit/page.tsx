@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { RecipeSubmissionForm } from "@/components/RecipeSubmissionForm";
+import { getAuthUserProfile } from "@/lib/profiles";
 
 export const metadata = {
   title: "Submit a recipe",
@@ -7,7 +8,9 @@ export const metadata = {
     "Share your recipe with the community. Submissions are reviewed before publishing.",
 };
 
-export default function SubmitRecipePage() {
+export default async function SubmitRecipePage() {
+  const authUser = await getAuthUserProfile();
+
   return (
     <div className="mx-auto max-w-3xl px-6 py-16 lg:px-8 lg:py-24">
       <Link
@@ -25,13 +28,25 @@ export default function SubmitRecipePage() {
           Add your recipe
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-ink-muted">
-          No account needed. Fill out the form below and we&apos;ll review your
-          recipe before it goes live on the site.
+          Made a cooking video? Write the full recipe here so viewers can cook
+          along — and link straight back to your TikTok or video.
         </p>
+        {!authUser ? (
+          <p className="mt-4 text-sm text-ink-muted">
+            <Link href="/auth/sign-up?next=/submit" className="font-medium text-clay hover:underline">
+              Create an account
+            </Link>{" "}
+            to save TikTok covers to your draft folder and keep submissions linked
+            to your profile.
+          </p>
+        ) : null}
       </header>
 
       <div className="mt-10">
-        <RecipeSubmissionForm />
+        <RecipeSubmissionForm
+          defaultAuthorName={authUser?.profile?.displayName ?? ""}
+          isSignedIn={Boolean(authUser)}
+        />
       </div>
     </div>
   );

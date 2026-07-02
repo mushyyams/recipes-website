@@ -1,8 +1,9 @@
 import { ingredientsToDisplayStrings } from "@/lib/ingredients";
 import { getMethodSteps } from "@/lib/steps";
 import type { Recipe } from "@/lib/recipes";
+import { getRecipeAuthor } from "@/lib/recipes";
 import type { RatingSummary } from "@/lib/ratings";
-import { absoluteUrl, siteConfig } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
 
 type RecipeJsonLdOptions = {
   rating?: RatingSummary;
@@ -48,7 +49,7 @@ export function buildRecipeJsonLd(recipe: Recipe, options: RecipeJsonLdOptions =
     image: [recipe.image],
     author: {
       "@type": "Person",
-      name: siteConfig.author,
+      name: getRecipeAuthor(recipe),
     },
     datePublished: recipe.publishedAt,
     prepTime,

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ForkForm } from "@/components/ForkForm";
+import { getAuthUserProfile } from "@/lib/profiles";
 import { getRecipeBySlug } from "@/lib/recipes";
 
 type PageProps = {
@@ -22,6 +23,8 @@ export default async function ForkRecipePage({ params }: PageProps) {
   const { slug } = await params;
   const recipe = getRecipeBySlug(slug);
   if (!recipe) notFound();
+
+  const authUser = await getAuthUserProfile();
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-16 lg:px-8 lg:py-24">
@@ -46,7 +49,10 @@ export default async function ForkRecipePage({ params }: PageProps) {
       </header>
 
       <div className="mt-10">
-        <ForkForm recipe={recipe} />
+        <ForkForm
+          recipe={recipe}
+          defaultAuthorName={authUser?.profile?.displayName ?? ""}
+        />
       </div>
     </div>
   );

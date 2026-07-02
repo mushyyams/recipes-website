@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@supabase/supabase-js";
 import {
   getIngredientItems,
@@ -38,6 +38,7 @@ export type RecipeSubmission = {
   video: string | null;
   status: "pending" | "approved" | "rejected";
   createdAt: string;
+  userId: string | null;
 };
 
 type SubmissionRow = {
@@ -60,6 +61,7 @@ type SubmissionRow = {
   video: string | null;
   status: "pending" | "approved" | "rejected";
   created_at: string;
+  user_id: string | null;
 };
 
 function mapSubmission(row: SubmissionRow): RecipeSubmission {
@@ -85,6 +87,7 @@ function mapSubmission(row: SubmissionRow): RecipeSubmission {
     video: row.video,
     status: row.status,
     createdAt: row.created_at,
+    userId: row.user_id,
   };
 }
 
@@ -105,12 +108,13 @@ export type CreateSubmissionInput = {
   image?: string;
   imageAlt?: string;
   video?: string;
+  userId?: string | null;
 };
 
 export async function createSubmission(
   input: CreateSubmissionInput
 ): Promise<{ submission?: RecipeSubmission; error?: string }> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return { error: "Recipe submissions are not configured yet." };
   }
@@ -194,6 +198,7 @@ export async function createSubmission(
       image: input.image?.trim() || null,
       image_alt: input.imageAlt?.trim() || null,
       video: input.video?.trim() || null,
+      user_id: input.userId ?? null,
       status: "pending",
     })
     .select()
@@ -207,7 +212,7 @@ export async function createSubmission(
 }
 
 export async function getPendingSubmissions(): Promise<RecipeSubmission[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -284,6 +289,7 @@ export function formatSubmissionAsMarkdown(submission: RecipeSubmission): string
     `title: ${yamlQuote(submission.title)}`,
     `slug: ${submission.slug}`,
     `excerpt: ${yamlQuote(submission.excerpt)}`,
+    `author: ${yamlQuote(submission.authorName)}`,
     `category: ${submission.category}`,
     submission.tags.length
       ? `tags:\n${submission.tags.map((tag) => `  - ${yamlQuote(tag)}`).join("\n")}`
@@ -309,7 +315,6 @@ export function formatSubmissionAsMarkdown(submission: RecipeSubmission): string
     .join("\n");
 
   const body = submission.content.trim();
-  const credit = `\n\n---\n\n_Submitted by ${submission.authorName}_`;
 
-  return body ? `${frontmatter}\n${body}${credit}` : `${frontmatter}${credit}`;
+  return body ? `${frontmatter}\n${body}` : frontmatter;
 }

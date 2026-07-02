@@ -5,7 +5,7 @@ import { absoluteUrl, siteConfig } from "@/lib/site";
 
 export const metadata = {
   title: "About",
-  description: `About ${siteConfig.name} — recipes from the kitchen, told like stories.`,
+  description: `About ${siteConfig.name} — a recipe journal for food creators and their viewers.`,
   alternates: {
     canonical: absoluteUrl("/about"),
   },
@@ -30,16 +30,16 @@ export default function AboutPage() {
             </h1>
             <div className="mt-8 space-y-5 text-base leading-relaxed text-ink-muted">
               <p>
-                Hi I'm Harrison. I originally made this website to serve as an archive for my recipes.  
+                Hi, I&apos;m Harrison. I built this site for food creators who
+                want a proper place to write their recipes down.
               </p>
               <p>
-                I love the concept of food being a driver of community and connection, 
-                and personally, a source of creativity. In the same tune, I want this 
-                website to feel like a place where recipes can be 
-                written, shared, and rediscovered.
+                Every recipe page credits its creator and can link back to their
+                original video.
               </p>
               <p>
-                Take a look around.
+                Browse what&apos;s here, submit your own, or fork a recipe and
+                make it yours.
               </p>
             </div>
 
@@ -50,23 +50,35 @@ export default function AboutPage() {
               >
                 Browse recipes
               </Link>
+              <Link
+                href="/submit"
+                className="rounded-full bg-ink px-6 py-3 text-sm font-medium text-cream transition-colors hover:bg-clay"
+              >
+                Submit a recipe
+              </Link>
+            </div>
+
+            <p className="mt-8 text-sm text-ink-muted">
+              Find me on{" "}
               <a
                 href={siteConfig.social.tiktok}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full bg-ink px-6 py-3 text-sm font-medium text-cream transition-colors hover:bg-clay"
+                className="text-clay hover:underline"
               >
                 TikTok
-              </a>
+              </a>{" "}
+              and{" "}
               <a
                 href={siteConfig.social.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-full border border-stone-dark px-6 py-3 text-sm font-medium text-ink transition-colors hover:border-clay hover:text-clay"
+                className="text-clay hover:underline"
               >
                 Instagram
               </a>
-            </div>
+              .
+            </p>
           </div>
 
           <div className="relative">

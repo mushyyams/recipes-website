@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import { createClient } from "@supabase/supabase-js";
 import {
   getIngredientItems,
@@ -87,7 +87,7 @@ export async function getForkCountsByRecipeSlug(
     result[slug] = 0;
   }
 
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return result;
 
   const { data, error } = await supabase
@@ -107,7 +107,7 @@ export async function getForkCountsByRecipeSlug(
 export async function getForksForRecipe(
   originalSlug: string
 ): Promise<RecipeFork[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase
@@ -124,7 +124,7 @@ export async function getForksForRecipe(
 export async function getForkById(
   forkId: string
 ): Promise<RecipeFork | undefined> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return undefined;
 
   const { data, error } = await supabase
@@ -149,12 +149,13 @@ export type CreateForkInput = {
   prepTime?: string;
   cookTime?: string;
   servings?: number;
+  userId?: string | null;
 };
 
 export async function createFork(
   input: CreateForkInput
 ): Promise<{ fork?: RecipeFork; error?: string }> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return { error: "Fork storage is not configured yet." };
   }
@@ -202,6 +203,7 @@ export async function createFork(
       prep_time: input.prepTime ?? null,
       cook_time: input.cookTime ?? null,
       servings: input.servings ?? null,
+      user_id: input.userId ?? null,
     })
     .select()
     .single();
@@ -214,7 +216,7 @@ export async function createFork(
 }
 
 export async function getAllForks(): Promise<RecipeFork[]> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return [];
 
   const { data, error } = await supabase

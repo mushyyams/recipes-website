@@ -41,28 +41,24 @@ export function Footer() {
 
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-ink-muted">
-              Follow Along
+              Contribute
             </p>
             <ul className="mt-4 space-y-2">
               <li>
-                <a
-                  href={siteConfig.social.tiktok}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/submit"
                   className="text-sm text-ink hover:text-clay"
                 >
-                  TikTok
-                </a>
+                  Submit a recipe
+                </Link>
               </li>
               <li>
-                <a
-                  href={siteConfig.social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/recipes"
                   className="text-sm text-ink hover:text-clay"
                 >
-                  Instagram
-                </a>
+                  Browse recipes
+                </Link>
               </li>
             </ul>
           </div>

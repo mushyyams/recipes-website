@@ -1,4 +1,4 @@
-(function waitForDecap(attempt) {
+﻿(function waitForDecap(attempt) {
   var h = window.h;
   var createClass = window.createClass;
   var CMS = window.CMS;
@@ -838,6 +838,293 @@
     },
   });
 
+  function getCollectionField(fieldName) {
+    if (!CMS.store) return null;
+
+    var state = CMS.store.getState();
+    var collectionName = state.entryDraft.getIn(["entry", "collection"]);
+    if (!collectionName) return null;
+
+    var collection = state.collections.find(function (item) {
+      return item.get("name") === collectionName;
+    });
+    if (!collection) return null;
+
+    var fields = collection.get("fields");
+    if (!fields || !fields.find) return null;
+
+    return (
+      fields.find(function (field) {
+        return field.get("name") === fieldName;
+      }) || null
+    );
+  }
+
+  function setDraftField(fieldName, value) {
+    var field = getCollectionField(fieldName);
+    if (!field || !CMS.store) return false;
+
+    CMS.store.dispatch({
+      type: "DRAFT_CHANGE_FIELD",
+      payload: {
+        field: field,
+        value: value,
+        metadata: {},
+        entries: [],
+      },
+    });
+    return true;
+  }
+
+  var RecipeHeroImageControl = createClass({
+    getInitialState: function () {
+      return { uploading: false, uploadError: "", uploadMessage: "" };
+    },
+    getEntrySlug: function () {
+      var entry = this.props.entry;
+      return entry && entry.getIn ? entry.getIn(["data", "slug"]) || "" : "";
+    },
+    handleFileSelect: function (event) {
+      var self = this;
+      var file = event.target.files && event.target.files[0];
+      event.target.value = "";
+
+      if (!file) return;
+
+      if (!file.type.match(/^image\/(jpeg|png|webp)$/)) {
+        self.setState({
+          uploadError: "Please choose a JPEG, PNG, or WebP image.",
+          uploadMessage: "",
+        });
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        self.setState({
+          uploadError: "Image must be 5 MB or smaller.",
+          uploadMessage: "",
+        });
+        return;
+      }
+
+      self.setState({ uploading: true, uploadError: "", uploadMessage: "" });
+
+      var body = new FormData();
+      body.append("file", file);
+      var slug = self.getEntrySlug();
+      if (slug) body.append("slug", slug);
+
+      fetch("/api/recipes/upload-cover", {
+        method: "POST",
+        body: body,
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data.image) {
+            throw new Error(result.data.error || "Could not upload the image.");
+          }
+
+          self.props.onChange(result.data.image);
+          self.setState({
+            uploading: false,
+            uploadMessage: "Photo uploaded.",
+            uploadError: "",
+          });
+        })
+        .catch(function (error) {
+          self.setState({
+            uploading: false,
+            uploadError:
+              (error && error.message) || "Could not upload the image.",
+            uploadMessage: "",
+          });
+        });
+    },
+    render: function () {
+      var self = this;
+      var value = this.props.value || "";
+
+      return h(
+        "div",
+        { className: "recipe-hero-image" },
+        h("input", {
+          type: "text",
+          className: "recipe-input",
+          id: self.props.forID,
+          value: value,
+          placeholder: "/images/recipes/photo.jpg or https://...",
+          onChange: function (event) {
+            self.props.onChange(event.target.value);
+          },
+        }),
+        h(
+          "div",
+          { className: "recipe-hero-image-actions" },
+          h(
+            "label",
+            { className: "recipe-tiktok-cover-btn recipe-file-upload-btn" },
+            self.state.uploading ? "Uploading..." : "Choose from computer",
+            h("input", {
+              type: "file",
+              accept: "image/jpeg,image/png,image/webp",
+              className: "recipe-file-input-hidden",
+              disabled: self.state.uploading,
+              onChange: function (event) {
+                self.handleFileSelect(event);
+              },
+            })
+          )
+        ),
+        self.state.uploadMessage
+          ? h(
+              "p",
+              { className: "recipe-tiktok-cover-status is-success" },
+              self.state.uploadMessage
+            )
+          : null,
+        self.state.uploadError
+          ? h(
+              "p",
+              { className: "recipe-tiktok-cover-status is-error" },
+              self.state.uploadError
+            )
+          : null,
+        value
+          ? h("img", {
+              className: "recipe-hero-image-preview",
+              src: value,
+              alt: "",
+            })
+          : null
+      );
+    },
+  });
+
+  var RecipeVideoLinkControl = createClass({
+    getInitialState: function () {
+      return { loading: false, message: "", error: "" };
+    },
+    fetchCover: function () {
+      var self = this;
+      var videoUrl = (self.props.value || "").trim();
+      var entry = self.props.entry;
+      var slug =
+        entry && entry.getIn
+          ? entry.getIn(["data", "slug"]) || ""
+          : "";
+
+      if (!videoUrl) {
+        self.setState({
+          error: "Enter a TikTok video link first.",
+          message: "",
+        });
+        return;
+      }
+
+      self.setState({ loading: true, message: "", error: "" });
+
+      fetch("/api/tiktok/cover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: videoUrl, slug: slug }),
+      })
+        .then(function (response) {
+          return response.json().then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          if (!result.ok || !result.data.image) {
+            throw new Error(
+              result.data.error || "Could not fetch the TikTok cover image."
+            );
+          }
+
+          if (!setDraftField("image", result.data.image)) {
+            throw new Error(
+              "Cover fetched, but the hero image field could not be updated."
+            );
+          }
+          if (result.data.imageAlt) {
+            setDraftField("imageAlt", result.data.imageAlt);
+          }
+
+          self.setState({
+            loading: false,
+            message: result.data.persisted
+              ? "Hero image and description updated from TikTok."
+              : "Hero image updated from TikTok's temporary URL. Save a local copy if needed.",
+            error: "",
+          });
+        })
+        .catch(function (error) {
+          self.setState({
+            loading: false,
+            message: "",
+            error:
+              (error && error.message) ||
+              "Could not fetch the TikTok cover image.",
+          });
+        });
+    },
+    render: function () {
+      var self = this;
+      var value = this.props.value || "";
+
+      return h(
+        "div",
+        { className: "recipe-tiktok-video" },
+        h("input", {
+          type: "url",
+          className: "recipe-input",
+          id: self.props.forID,
+          value: value,
+          placeholder: "https://www.tiktok.com/@creator/video/...",
+          onChange: function (event) {
+            self.props.onChange(event.target.value);
+            if (self.state.message || self.state.error) {
+              self.setState({ message: "", error: "" });
+            }
+          },
+        }),
+        h(
+          "div",
+          { className: "recipe-tiktok-cover-row" },
+          h(
+            "button",
+            {
+              type: "button",
+              className: "recipe-tiktok-cover-btn",
+              disabled: self.state.loading || !value.trim(),
+              onClick: function () {
+                self.fetchCover();
+              },
+            },
+            self.state.loading ? "Fetching cover..." : "Use TikTok cover photo"
+          ),
+          self.state.message
+            ? h(
+                "p",
+                { className: "recipe-tiktok-cover-status is-success" },
+                self.state.message
+              )
+            : null,
+          self.state.error
+            ? h(
+                "p",
+                { className: "recipe-tiktok-cover-status is-error" },
+                self.state.error
+              )
+            : null
+        )
+      );
+    },
+  });
+
   CMS.registerWidget("recipeUnit", RecipeUnitControl);
   CMS.registerWidget("recipeIngredient", RecipeIngredientControl);
   CMS.registerWidget("recipeSection", RecipeSectionControl);
@@ -846,6 +1133,8 @@
   CMS.registerWidget("recipeTime", RecipeTimeControl);
   CMS.registerWidget("recipeIngredientsList", RecipeIngredientsListControl);
   CMS.registerWidget("recipeStepsList", RecipeStepsListControl);
+  CMS.registerWidget("recipeVideoLink", RecipeVideoLinkControl);
+  CMS.registerWidget("recipeHeroImage", RecipeHeroImageControl);
 
   CMS.registerEventListener({
     name: "preSave",
@@ -857,7 +1146,5 @@
       }
     },
   });
-
-  CMS.init();
   })();
 })(0);

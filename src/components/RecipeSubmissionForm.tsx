@@ -37,9 +37,17 @@ import { StepEditor } from "@/components/StepEditor";
 import { TimeInput } from "@/components/TimeInput";
 import { useActiveAddSection } from "@/hooks/useActiveAddSection";
 
-export function RecipeSubmissionForm() {
+type RecipeSubmissionFormProps = {
+  defaultAuthorName?: string;
+  isSignedIn?: boolean;
+};
+
+export function RecipeSubmissionForm({
+  defaultAuthorName = "",
+  isSignedIn = false,
+}: RecipeSubmissionFormProps) {
   const router = useRouter();
-  const [authorName, setAuthorName] = useState("");
+  const [authorName, setAuthorName] = useState(defaultAuthorName);
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
@@ -53,6 +61,9 @@ export function RecipeSubmissionForm() {
   const [image, setImage] = useState("");
   const [imageAlt, setImageAlt] = useState("");
   const [video, setVideo] = useState("");
+  const [coverLoading, setCoverLoading] = useState(false);
+  const [coverNotice, setCoverNotice] = useState<string | null>(null);
+  const [uploadLoading, setUploadLoading] = useState(false);
   const [ingredients, setIngredients] = useState<RecipeIngredientLine[]>([
     emptyIngredient(),
   ]);
@@ -71,6 +82,7 @@ export function RecipeSubmissionForm() {
     null
   );
   const formRef = useRef<HTMLFormElement>(null);
+  const imageSectionRef = useRef<HTMLDivElement>(null);
   const ingredientsSectionRef = useRef<HTMLElement>(null);
   const stepsSectionRef = useRef<HTMLElement>(null);
   const notesSectionRef = useRef<HTMLElement>(null);
@@ -277,6 +289,108 @@ export function RecipeSubmissionForm() {
     setPreviewOpen(true);
   }
 
+  async function handleUseTikTokCover() {
+    setCoverNotice(null);
+    setError(null);
+
+    const trimmedVideo = video.trim();
+    if (!trimmedVideo) {
+      setCoverNotice("Add a TikTok video link first.");
+      return;
+    }
+
+    setCoverLoading(true);
+    try {
+      const response = await fetch("/api/tiktok/cover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: trimmedVideo,
+          slug: slug.trim() || undefined,
+        }),
+      });
+      const data = (await response.json()) as {
+        image?: string;
+        imageAlt?: string;
+        persisted?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !data.image) {
+        setCoverNotice(data.error ?? "Could not fetch the TikTok cover image.");
+        return;
+      }
+
+      setImage(data.image);
+      if (data.imageAlt) {
+        setImageAlt(data.imageAlt);
+      }
+
+      imageSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+
+      setCoverNotice(
+        data.persisted
+          ? isSignedIn
+            ? "Cover photo saved to your draft folder. Review the image description below before submitting."
+            : "Cover photo added. Review the image description below before submitting."
+          : "Cover photo added using TikTok's temporary image URL. Save a copy locally if you need a permanent image."
+      );
+    } catch {
+      setCoverNotice(
+        "Could not reach the server. Check your connection and try again."
+      );
+    } finally {
+      setCoverLoading(false);
+    }
+  }
+
+  async function handleUploadCover(file: File) {
+    setCoverNotice(null);
+    setError(null);
+    setUploadLoading(true);
+
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      if (slug.trim()) {
+        body.append("slug", slug.trim());
+      }
+
+      const response = await fetch("/api/recipes/upload-cover", {
+        method: "POST",
+        body,
+      });
+      const data = (await response.json()) as {
+        image?: string;
+        persisted?: boolean;
+        error?: string;
+      };
+
+      if (!response.ok || !data.image) {
+        setCoverNotice(data.error ?? "Could not upload the image.");
+        return;
+      }
+
+      setImage(data.image);
+      imageSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+      });
+      setCoverNotice(
+        data.persisted
+          ? "Photo uploaded. Add a short image description below if needed."
+          : "Photo added locally. Upload again if you need a permanent copy."
+      );
+    } catch {
+      setCoverNotice("Could not reach the server. Check your connection and try again.");
+    } finally {
+      setUploadLoading(false);
+    }
+  }
+
   const fieldClass =
     "mt-2 w-full rounded-2xl border border-stone bg-cream px-4 py-3 text-sm text-ink outline-none transition-colors focus:border-sage";
   const labelClass = "text-sm font-medium text-ink";
@@ -454,9 +568,47 @@ export function RecipeSubmissionForm() {
           <p className={sectionLabelClass}>Media (optional)</p>
 
           <div>
-            <label className={labelClass} htmlFor="image">
-              Cover image URL
+            <label className={labelClass} htmlFor="video">
+              TikTok or video link
             </label>
+            <p className={hintClass}>
+              Optional — readers can jump from your recipe page to your original
+              video.
+              {!isSignedIn ? " Sign in to save covers to your account." : ""}
+            </p>
+            <input
+              id="video"
+              className={fieldClass}
+              value={video}
+              onChange={(event) => {
+                setVideo(event.target.value);
+                setCoverNotice(null);
+              }}
+              placeholder="https://www.tiktok.com/..."
+            />
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={handleUseTikTokCover}
+                disabled={coverLoading || !video.trim()}
+                className="rounded-full border border-stone-dark px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-sage hover:text-sage disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {coverLoading ? "Fetching cover..." : "Use TikTok cover photo"}
+              </button>
+              {coverNotice ? (
+                <p className="text-xs text-ink-muted">{coverNotice}</p>
+              ) : null}
+            </div>
+          </div>
+
+          <div ref={imageSectionRef}>
+            <label className={labelClass} htmlFor="image">
+              Cover image
+            </label>
+            <p className={hintClass}>
+              Paste a URL, upload from your computer, or use the TikTok button
+              above.
+            </p>
             <input
               id="image"
               className={fieldClass}
@@ -464,6 +616,32 @@ export function RecipeSubmissionForm() {
               onChange={(event) => setImage(event.target.value)}
               placeholder="/images/recipes/your-photo.jpeg"
             />
+            <div className="mt-3">
+              <label className="inline-flex cursor-pointer rounded-full border border-stone-dark px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-sage hover:text-sage">
+                {uploadLoading ? "Uploading..." : "Choose from computer"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  disabled={uploadLoading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) {
+                      void handleUploadCover(file);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+            {image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={image}
+                alt={imageAlt || "Recipe cover preview"}
+                className="mt-3 aspect-[4/3] w-full max-w-xs rounded-2xl border border-stone object-cover"
+              />
+            ) : null}
           </div>
 
           <div>
@@ -476,19 +654,6 @@ export function RecipeSubmissionForm() {
               value={imageAlt}
               onChange={(event) => setImageAlt(event.target.value)}
               placeholder="Describe the photo for accessibility"
-            />
-          </div>
-
-          <div>
-            <label className={labelClass} htmlFor="video">
-              TikTok or video link
-            </label>
-            <input
-              id="video"
-              className={fieldClass}
-              value={video}
-              onChange={(event) => setVideo(event.target.value)}
-              placeholder="https://www.tiktok.com/..."
             />
           </div>
         </section>

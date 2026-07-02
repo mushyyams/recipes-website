@@ -1,5 +1,6 @@
 # Update `repo` and `branch` to match your GitHub repository before deploying.
 # For local editing with live GitHub saves, run `npm run cms` in another terminal.
+# With `local_backend` enabled, Decap reads files from this repo while decap-server is running.
 
 backend:
   name: github
@@ -7,6 +8,8 @@ backend:
   branch: main
   base_url: https://recipes-website-psi.vercel.app
   auth_endpoint: api/decap-auth
+
+local_backend: true
 
 media_folder: public/images/recipes
 public_folder: /images/recipes
@@ -43,6 +46,11 @@ collections:
         name: excerpt
         widget: text
         hint: One compelling sentence for cards and search results
+
+      - label: Creator name
+        name: author
+        widget: string
+        hint: How the creator should be credited on the recipe page
 
       - label: Category
         name: category
@@ -102,21 +110,22 @@ collections:
         time_format: false
         default: ""
 
+      - label: TikTok or video link
+        name: video
+        widget: recipeVideoLink
+        required: false
+        hint: Link to the creator's original video — use the button to pull the TikTok cover into the hero image
+
       - label: Hero image
         name: image
-        widget: image
-        allow_multiple: false
+        widget: recipeHeroImage
+        required: false
+        hint: Paste a URL, upload from your computer, or use the TikTok button above
 
       - label: Image description
         name: imageAlt
         widget: string
         hint: Describe the photo for accessibility
-
-      - label: TikTok or video link
-        name: video
-        widget: string
-        required: false
-        hint: Full TikTok link for this recipe
 
       - label: Ingredients
         name: ingredients
@@ -129,3 +138,91 @@ collections:
       - label: Notes & story
         name: body
         widget: recipeNotes
+
+  - name: articles
+    label: Articles
+    label_singular: Article
+    folder: content/articles
+    create: true
+    slug: "{{slug}}"
+    extension: md
+    format: frontmatter
+    identifier_field: title
+    summary: "{{title}} — {{category}}"
+    preview_path: articles/{{slug}}
+    fields:
+      - label: Title
+        name: title
+        widget: string
+        hint: The headline as it appears on the site
+
+      - label: URL slug
+        name: slug
+        widget: string
+        required: false
+        hint: Auto-generated from title when left empty. Edit to customize.
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'Use lowercase letters, numbers, and hyphens only']
+
+      - label: Excerpt
+        name: excerpt
+        widget: text
+        hint: A short dek for cards, search, and the article header
+
+      - label: Category
+        name: category
+        widget: select
+        options:
+          - Technique
+          - Guide
+          - Essay
+          - Behind the scenes
+
+      - label: Tags
+        name: tags
+        widget: list
+        default: []
+        field:
+          label: Tag
+          name: tag
+          widget: string
+
+      - label: Author
+        name: author
+        widget: string
+        hint: Display name shown on the article
+
+      - label: Published date
+        name: publishedAt
+        widget: datetime
+        date_format: YYYY-MM-DD
+        time_format: false
+        default: ""
+
+      - label: Featured on homepage
+        name: featured
+        widget: boolean
+        default: false
+
+      - label: Hero image
+        name: image
+        widget: image
+        allow_multiple: false
+
+      - label: Image description
+        name: imageAlt
+        widget: string
+        hint: Describe the photo for accessibility
+
+      - label: Related recipes
+        name: relatedRecipes
+        widget: list
+        default: []
+        field:
+          label: Recipe
+          name: slug
+          widget: recipeSlug
+          hint: Shown at the end of the article
+
+      - label: Article body
+        name: body
+        widget: articleBody

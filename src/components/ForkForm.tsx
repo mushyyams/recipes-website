@@ -34,11 +34,12 @@ import { useActiveAddSection } from "@/hooks/useActiveAddSection";
 
 type ForkFormProps = {
   recipe: Recipe;
+  defaultAuthorName?: string;
 };
 
-export function ForkForm({ recipe }: ForkFormProps) {
+export function ForkForm({ recipe, defaultAuthorName = "" }: ForkFormProps) {
   const router = useRouter();
-  const [authorName, setAuthorName] = useState("");
+  const [authorName, setAuthorName] = useState(defaultAuthorName);
   const [title, setTitle] = useState(recipe.title);
   const [excerpt, setExcerpt] = useState(recipe.excerpt);
   const [prepTime, setPrepTime] = useState(recipe.prepTime);

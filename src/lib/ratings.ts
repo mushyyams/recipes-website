@@ -1,4 +1,4 @@
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseServiceClient } from "@/lib/supabase/service";
 
 export type RatingTargetType = "original" | "fork";
 
@@ -53,7 +53,7 @@ export async function getRatingSummary(
   target: { recipeSlug?: string; forkId?: string },
   raterKey?: string
 ): Promise<RatingSummaryWithUser> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return { average: null, count: 0, distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } };
   }
@@ -87,7 +87,7 @@ export async function submitRating(input: {
   rating: number;
   raterKey: string;
 }): Promise<{ summary?: RatingSummaryWithUser; error?: string }> {
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) {
     return { error: "Ratings are not configured yet." };
   }
@@ -177,7 +177,7 @@ export async function getRecipeRatingSummaries(
   const result: Record<string, RatingSummaryWithUser> = {};
   if (recipeSlugs.length === 0) return result;
 
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return result;
 
   const { data, error } = await supabase
@@ -209,7 +209,7 @@ export async function getForkRatingSummaries(
   const result: Record<string, RatingSummaryWithUser> = {};
   if (forkIds.length === 0) return result;
 
-  const supabase = createSupabaseServerClient();
+  const supabase = createSupabaseServiceClient();
   if (!supabase) return result;
 
   const { data, error } = await supabase
