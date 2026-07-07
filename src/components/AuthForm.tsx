@@ -12,7 +12,7 @@ type AuthFormProps = {
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") ?? "/submit";
+  const nextPath = searchParams.get("next") ?? "/";
 
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");

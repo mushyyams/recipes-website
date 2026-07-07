@@ -27,10 +27,6 @@ export default async function SubmitRecipePage() {
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink">
           Add your recipe
         </h1>
-        <p className="mt-4 text-lg leading-relaxed text-ink-muted">
-          Made a cooking video? Write the full recipe here so viewers can cook
-          along — and link straight back to your TikTok or video.
-        </p>
         {!authUser ? (
           <p className="mt-4 text-sm text-ink-muted">
             <Link href="/auth/sign-up?next=/submit" className="font-medium text-clay hover:underline">

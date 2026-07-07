@@ -4,7 +4,7 @@ export const siteConfig = {
   name: "Community Archive",
   tagline: "Full recipes for creators who film in the kitchen",
   description:
-    "Turn cooking videos into proper recipe pages — with exact measurements, tips, and a link back to the original video. Browse community recipes or add your own.",
+    "Browse community recipes or add your own. Want to change an existing recipe? Add a fork — your version will be saved as a sub recipe of the original.",
   author: "Harrison Chen",
   social: {
     tiktok: "https://tiktok.com/@mushyyams",
