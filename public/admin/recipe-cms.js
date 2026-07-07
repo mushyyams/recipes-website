@@ -33,6 +33,19 @@
     return h("span", { className: "recipe-field-label" }, text);
   }
 
+  function toPlainValue(value) {
+    if (value == null) return value;
+    if (typeof value.toJS === "function") {
+      return value.toJS();
+    }
+    return value;
+  }
+
+  function toPlainArray(value) {
+    var plain = toPlainValue(value);
+    return Array.isArray(plain) ? plain : [];
+  }
+
   function parseNotesMarkdown(markdown) {
     var trimmed = (markdown || "").trim();
     if (!trimmed) return [];
@@ -192,7 +205,11 @@
     },
     render: function () {
       var self = this;
-      var value = this.props.value || { amount: "", unit: "", item: "" };
+      var value = toPlainValue(this.props.value) || {
+        amount: "",
+        unit: "",
+        item: "",
+      };
       var fixedUnits = this.state.fixedUnits;
       var listId = "recipe-ingredient-unit-" + this.props.forID;
       var unitValue = value.unit || "";
@@ -587,6 +604,8 @@
   }
 
   function normalizeIngredientItem(item) {
+    item = toPlainValue(item);
+
     if (isIngredientSectionItem(item)) {
       return { type: "section", label: item.label || "" };
     }
@@ -611,6 +630,8 @@
   }
 
   function normalizeStepItem(item) {
+    item = toPlainValue(item);
+
     if (typeof item === "string") {
       return item;
     }
@@ -637,9 +658,7 @@
   var RecipeIngredientsListControl = createClass({
     render: function () {
       var self = this;
-      var items = Array.isArray(this.props.value)
-        ? this.props.value.map(normalizeIngredientItem)
-        : [];
+      var items = toPlainArray(this.props.value).map(normalizeIngredientItem);
 
       function updateItems(next) {
         self.props.onChange(next);
@@ -741,9 +760,7 @@
   var RecipeStepsListControl = createClass({
     render: function () {
       var self = this;
-      var items = Array.isArray(this.props.value)
-        ? this.props.value.map(normalizeStepItem)
-        : [];
+      var items = toPlainArray(this.props.value).map(normalizeStepItem);
 
       function updateItems(next) {
         self.props.onChange(next);

@@ -309,14 +309,17 @@
       };
     },
     componentDidUpdate: function (prevProps) {
-      if (
-        prevProps.value !== this.props.value &&
-        this.props.value !== serializeArticleBlocks(this.state.blocks)
-      ) {
-        this.setState({
-          blocks: parseArticleBlocks(this.props.value || ""),
-        });
-      }
+      if (prevProps.value === this.props.value) return;
+
+      var serialized = serializeArticleBlocks(this.state.blocks);
+      if (this.props.value === serialized) return;
+
+      // CMS can briefly pass an empty body after save; don't wipe in-progress edits.
+      if (!this.props.value && serialized) return;
+
+      this.setState({
+        blocks: parseArticleBlocks(this.props.value || ""),
+      });
     },
     updateBlocks: function (blocks) {
       this.setState({ blocks: blocks });
@@ -700,6 +703,7 @@
       }
 
       var key = articleEntryKey(entry);
+      var isNewEntry = entry.get("newRecord") === true;
       var title = (entry.getIn(["data", "title"]) || "").trim();
       var slug = (entry.getIn(["data", "slug"]) || "").trim();
       var state = articleSlugState[key] || {
@@ -710,7 +714,11 @@
 
       if (title !== state.title) {
         var nextAutoSlug = slugifyTitle(title);
-        if (!state.slugTouched || !slug || slug === state.autoSlug) {
+        // Only auto-update slug from title on brand-new entries.
+        if (
+          isNewEntry &&
+          (!state.slugTouched || !slug || slug === state.autoSlug)
+        ) {
           entry = entry.setIn(["data", "slug"], nextAutoSlug);
           state.slugTouched = false;
         }

@@ -1,6 +1,7 @@
 # Update `repo` and `branch` to match your GitHub repository before deploying.
-# For local editing with live GitHub saves, run `npm run cms` in another terminal.
-# With `local_backend` enabled, Decap reads files from this repo while decap-server is running.
+# For local editing, run `npm run cms` in another terminal, then hard-refresh /admin.
+# With `local_backend` enabled, decap-server runs in git mode and syncs GitHub draft
+# branches (cms/*) into this repo so the editor prefills from your latest drafts.
 
 backend:
   name: github
