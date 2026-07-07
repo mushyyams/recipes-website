@@ -17,6 +17,8 @@ video: https://www.tiktok.com/@mushyyams/video/7647390122513550606
 image: /images/recipes/img_3695.jpg
 imageAlt: Pretzel Buns Fresh from the Oven
 ingredients:
+  - type: section
+    label: Dough
   - amount: "136"
     unit: g
     item: heavy cream
@@ -63,6 +65,14 @@ ingredients:
   - amount: ""
     unit: ""
     item: Drying Rack
+  - type: section
+    label: Other
+  - amount: ""
+    unit: ""
+    item: Course Salt
+  - amount: ""
+    unit: ""
+    item: Olive Oil
 steps:
   - type: section
     label: Milk Bun Dough
