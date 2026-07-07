@@ -482,6 +482,60 @@ button[class*="PrimaryButton"] {
   position: relative;
 }
 
+.recipe-sortable-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-radius: 0.5rem;
+  transition:
+    box-shadow 120ms ease,
+    opacity 120ms ease;
+}
+
+.recipe-sortable-item.is-dragging {
+  opacity: 0.55;
+}
+
+.recipe-sortable-item.is-drag-over {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--recipe-clay) 45%, transparent);
+}
+
+.recipe-drag-handle {
+  flex-shrink: 0;
+  margin-top: 0.4rem;
+  border: none;
+  background: transparent;
+  color: var(--recipe-ink-muted);
+  cursor: grab;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0.2rem 0.35rem;
+  letter-spacing: -0.08em;
+  user-select: none;
+}
+
+.recipe-drag-handle:hover {
+  color: var(--recipe-clay);
+}
+
+.recipe-drag-handle:active {
+  cursor: grabbing;
+}
+
+.recipe-sortable-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.recipe-sortable-content .recipe-list-actions {
+  margin-top: 0.75rem;
+}
+
+.recipe-sortable-item > .recipe-list-actions {
+  align-self: center;
+  margin-top: 0;
+}
+
 .recipe-list-remove {
   margin-top: 0;
   border: 1px solid color-mix(in srgb, var(--recipe-clay) 30%, transparent);

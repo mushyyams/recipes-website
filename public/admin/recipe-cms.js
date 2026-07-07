@@ -655,7 +655,91 @@
     return number;
   }
 
+  function moveListItem(items, fromIndex, toIndex) {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= items.length ||
+      toIndex >= items.length
+    ) {
+      return items;
+    }
+
+    var next = items.slice();
+    var moved = next.splice(fromIndex, 1)[0];
+    next.splice(toIndex, 0, moved);
+    return next;
+  }
+
+  function sortableListInitialState() {
+    return { dragIndex: null, dragOverIndex: null };
+  }
+
+  function wrapSortableListRow(self, index, items, updateItems, content, onRemove) {
+    var dragging = self.state.dragIndex === index;
+    var dragOver = self.state.dragOverIndex === index;
+
+    return h(
+      "div",
+      {
+        key: "sortable-" + index,
+        className:
+          "recipe-list-item recipe-sortable-item" +
+          (dragging ? " is-dragging" : "") +
+          (dragOver ? " is-drag-over" : ""),
+        onDragOver: function (event) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          if (self.state.dragOverIndex !== index) {
+            self.setState({ dragOverIndex: index });
+          }
+        },
+        onDragLeave: function (event) {
+          var row = event.currentTarget;
+          if (!row.contains(event.relatedTarget)) {
+            self.setState({ dragOverIndex: null });
+          }
+        },
+        onDrop: function (event) {
+          event.preventDefault();
+          var fromIndex = self.state.dragIndex;
+          var raw = event.dataTransfer.getData("text/plain");
+          if (raw !== "") {
+            var parsed = parseInt(raw, 10);
+            if (!isNaN(parsed)) fromIndex = parsed;
+          }
+          if (fromIndex !== null && fromIndex !== index) {
+            updateItems(moveListItem(items, fromIndex, index));
+          }
+          self.setState({ dragIndex: null, dragOverIndex: null });
+        },
+      },
+      h(
+        "button",
+        {
+          type: "button",
+          className: "recipe-drag-handle",
+          draggable: true,
+          "aria-label": "Drag to reorder",
+          onDragStart: function (event) {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", String(index));
+            self.setState({ dragIndex: index, dragOverIndex: null });
+          },
+          onDragEnd: function () {
+            self.setState({ dragIndex: null, dragOverIndex: null });
+          },
+        },
+        "⋮⋮"
+      ),
+      h("div", { className: "recipe-sortable-content" }, content),
+      removeActions(onRemove)
+    );
+  }
+
   var RecipeIngredientsListControl = createClass({
+    getInitialState: sortableListInitialState,
     render: function () {
       var self = this;
       var items = toPlainArray(this.props.value).map(normalizeIngredientItem);
@@ -692,9 +776,11 @@
             )
           : items.map(function (item, index) {
               if (isIngredientSectionItem(item)) {
-                return h(
-                  "div",
-                  { key: index, className: "recipe-list-item" },
+                return wrapSortableListRow(
+                  self,
+                  index,
+                  items,
+                  updateItems,
                   h(RecipeSectionControl, {
                     value: item,
                     forID: self.props.forID + "-ing-" + index,
@@ -702,15 +788,17 @@
                       updateAt(index, value);
                     },
                   }),
-                  removeActions(function () {
+                  function () {
                     removeAt(index);
-                  })
+                  }
                 );
               }
 
-              return h(
-                "div",
-                { key: index, className: "recipe-list-item" },
+              return wrapSortableListRow(
+                self,
+                index,
+                items,
+                updateItems,
                 h(RecipeIngredientControl, {
                   value: item,
                   forID: self.props.forID + "-ing-" + index,
@@ -718,9 +806,9 @@
                     updateAt(index, value);
                   },
                 }),
-                removeActions(function () {
+                function () {
                   removeAt(index);
-                })
+                }
               );
             }),
         h(
@@ -758,6 +846,7 @@
   });
 
   var RecipeStepsListControl = createClass({
+    getInitialState: sortableListInitialState,
     render: function () {
       var self = this;
       var items = toPlainArray(this.props.value).map(normalizeStepItem);
@@ -791,9 +880,11 @@
             )
           : items.map(function (item, index) {
               if (isStepSectionItem(item)) {
-                return h(
-                  "div",
-                  { key: index, className: "recipe-list-item" },
+                return wrapSortableListRow(
+                  self,
+                  index,
+                  items,
+                  updateItems,
                   h(RecipeSectionControl, {
                     value: item,
                     forID: self.props.forID + "-step-" + index,
@@ -801,15 +892,17 @@
                       updateAt(index, value);
                     },
                   }),
-                  removeActions(function () {
+                  function () {
                     removeAt(index);
-                  })
+                  }
                 );
               }
 
-              return h(
-                "div",
-                { key: index, className: "recipe-list-item" },
+              return wrapSortableListRow(
+                self,
+                index,
+                items,
+                updateItems,
                 h(RecipeStepControl, {
                   value: item,
                   stepNumber: getStepDisplayNumber(items, index),
@@ -818,9 +911,9 @@
                     updateAt(index, value);
                   },
                 }),
-                removeActions(function () {
+                function () {
                   removeAt(index);
-                })
+                }
               );
             }),
         h(
